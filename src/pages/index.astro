@@ -3,6 +3,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../style.css";
 import Sculpture from "../Sculpture.astro";
+import Bloom from "../Bloom.astro";
 import Study from "../Study.astro";
 import { repo, docs, release as r } from "../release";
 const views = [
@@ -170,72 +171,7 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
           </figcaption>
         </figure>
       </details>
-      <section class="wrap block">
-        <h2>A two-second Manim scene</h2>
-        <p>
-          Change run_time to 4 in Kinet and the circle takes twice as long to
-          cross.
-        </p>
-        <div class="scene">
-          <pre><code><b>from</b> manim <b>import</b> *
-
-<b>class</b> Slide(Scene):
-    <b>def</b> construct(self):
-        circle = Circle(color=TEAL).shift(LEFT)
-        self.add(circle)
-<mark>        self.play(
-            circle.animate.shift(2 * RIGHT),
-            run_time=2, rate_func=linear
-        )</mark></code></pre>
-          <div>
-            <svg
-              viewBox="0 0 400 180"
-              aria-label="Circle moving from left to right"
-            >
-              <defs>
-                <linearGradient id="ball">
-                  <stop stop-color="#80f5e1" />
-                  <stop offset="1" stop-color="#6382ff" />
-                </linearGradient>
-              </defs>
-              {Array.from({ length: 17 }, (_, i) => (
-                <g transform={"translate(" + (145 + (110 * i) / 16) + " 83)"}>
-                  <ellipse
-                    rx="55"
-                    ry="55"
-                    fill="none"
-                    stroke="#83b5ff"
-                    opacity={i % 4 === 0 ? 0.7 : 0.18}
-                  />
-                  <path d="M0 64v6" stroke="#889ec3" />
-                </g>
-              ))}
-              <circle
-                cx="145"
-                cy="83"
-                r="55"
-                fill="url(#ball)"
-                fill-opacity=".32"
-                stroke="#91ffea"
-                stroke-width="2"
-              />
-              <g fill="#ccc" font-size="11" text-anchor="middle">
-                <text x="145" y="170">
-                  0 s
-                </text>
-                <text x="200" y="170">
-                  1 s
-                </text>
-                <text x="255" y="170">
-                  2 s
-                </text>
-              </g>
-            </svg>
-            <button id="run">▶ Play scene</button>
-            <small>Browser preview · Python runs in Kinet</small>
-          </div>
-        </div>
-      </section>
+      <Bloom />
       <section class="wrap block end">
         <h2>Download Kinet</h2>
         <p>Manim Community and ManimGX are included. Both render on your PC.</p>
@@ -301,34 +237,6 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
           }),
       );
       dialog.onclick = () => dialog.close();
-      const circle = document.querySelector(".scene circle")!,
-        run = document.querySelector<HTMLButtonElement>("#run")!,
-        mark = document.querySelector("mark")!;
-      let motion: Animation | undefined;
-      new IntersectionObserver(([entry]) => {
-        if (motion) {
-          if (entry.isIntersecting) motion.play();
-          else motion.pause();
-        }
-      }).observe(circle.parentElement!);
-      run.onclick = () => {
-        motion?.cancel();
-        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        motion = circle.animate(
-          [{ transform: "translateX(0)" }, { transform: "translateX(110px)" }],
-          {
-            duration: 2000,
-            fill: "forwards",
-            easing: reduced ? "steps(1)" : "linear",
-          },
-        );
-        mark.classList.add("active");
-        motion.onfinish = () => {
-          mark.classList.remove("active");
-          run.textContent = "↻ Replay scene";
-          motion = undefined;
-        };
-      };
     </script>
   </body>
 </html>
