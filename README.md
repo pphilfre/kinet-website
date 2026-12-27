@@ -16,4 +16,4 @@ Create a separate static hosting project for this repository. Set the project ro
 
 Check the [latest stable release](https://github.com/pphilfre/Kinet/releases/latest) and both Windows assets before editing src/release.ts. Verify the unsigned flag with each update. The download anchors point directly at GitHub.
 
-The original icon and screenshots come from [Kinet](https://github.com/pphilfre/Kinet) under src-tauri/icons and site/docs. The smaller images are proportional 720px copies. The Fourier study uses Astro server-rendered SVG and a TypeScript browser script. The Python sample is illustrated by a separate SVG. Neither example runs the desktop app.
+The original icon and screenshots come from [Kinet](https://github.com/pphilfre/Kinet) under src-tauri/icons and site/docs. The smaller images are proportional 720px copies. The Fourier study uses Astro server-rendered SVG and a TypeScript browser script. The interactive surfaces and sunflower are browser illustrations. The 25-second render comes from public/example.mp4 in Kinet. The poster is its six-second frame.

@@ -3,51 +3,33 @@ const seeds = Array.from({ length: 377 }, (_, i) => i);
 ---
 
 <section class="wrap block bloom">
-  <h2>The golden angle</h2>
-  <p>
-    Each seed turns 137.5° from the last. Try 144° and the spiral collapses into
-    five spokes.
-  </p>
-  <div class="scene">
-    <pre><code><b>from</b> manim <b>import</b> *
-<b>import</b> numpy <b>as</b> np
-
-<b>class</b> Sunflower(Scene):
-    <b>def</b> construct(self):
-        seeds = VGroup()
-        angle = <span id="angle">137.5</span> * DEGREES
-        <b>for</b> i <b>in</b> range(377):
-            r = 0.16 * np.sqrt(i)
-            pos = rotate_vector(RIGHT, i * angle)
-            seed = Dot(r * pos, radius=0.07)
-            seeds.add(seed)
-        seeds.set_color_by_gradient(TEAL, GOLD)
-<mark>        self.play(LaggedStart(
-            *[GrowFromCenter(s) for s in seeds],
-            lag_ratio=0.08
-        ), run_time=4, rate_func=linear)</mark></code></pre>
-    <div class="flower">
-      <svg
-        viewBox="-170 -170 340 340"
-        role="img"
-        aria-label="Seed pattern at 137.5 degrees"
-      >
-        {seeds.map((i) => (
-          <circle
-            r="3.5"
-            cx={8 * Math.sqrt(i) * Math.cos((i * 137.5 * Math.PI) / 180)}
-            cy={-8 * Math.sqrt(i) * Math.sin((i * 137.5 * Math.PI) / 180)}
-            fill={"color-mix(in srgb,#55e9dd,#ffca56 " + i / 3.76 + "%)"}
-          />
-        ))}
-      </svg>
-      <div class="angles">
-        {[135, 137.5, 144].map((n) => (
-          <button aria-pressed={n === 137.5}>{n}°</button>
-        ))}
-        <button id="run">↻ Replay</button>
-      </div>
-      <small>Browser preview · Python runs in Kinet</small>
+  <div>
+    <h2>The golden angle</h2>
+    <p>
+      Each seed turns 137.5° from the last. Try 144° and the spiral collapses
+      into five spokes.
+    </p>
+  </div>
+  <div class="flower">
+    <svg
+      viewBox="-170 -170 340 340"
+      role="img"
+      aria-label="Seed pattern at 137.5 degrees"
+    >
+      {seeds.map((i) => (
+        <circle
+          r="3.5"
+          cx={8 * Math.sqrt(i) * Math.cos((i * 137.5 * Math.PI) / 180)}
+          cy={-8 * Math.sqrt(i) * Math.sin((i * 137.5 * Math.PI) / 180)}
+          fill={"color-mix(in srgb,#55e9dd,#ffca56 " + i / 3.76 + "%)"}
+        />
+      ))}
+    </svg>
+    <div class="angles">
+      {[135, 137.5, 144].map((n) => (
+        <button aria-pressed={n === 137.5}>{n}°</button>
+      ))}
+      <button id="run">↻ Replay</button>
     </div>
   </div>
 </section>
@@ -95,8 +77,7 @@ const seeds = Array.from({ length: 377 }, (_, i) => i);
   const buttons = document.querySelectorAll<HTMLButtonElement>(
     ".angles [aria-pressed]",
   );
-  const run = document.querySelector<HTMLButtonElement>("#run")!,
-    mark = document.querySelector("mark")!;
+  const run = document.querySelector<HTMLButtonElement>("#run")!;
   let elapsed = 0,
     last = 0,
     id = 0,
@@ -122,7 +103,7 @@ const seeds = Array.from({ length: 377 }, (_, i) => i);
   }
   function sync() {
     cancelAnimationFrame(id);
-    mark.classList.toggle("active", playing);
+
     run.textContent = playing
       ? "Ⅱ Pause"
       : elapsed === 4000 || elapsed === 0
@@ -145,7 +126,7 @@ const seeds = Array.from({ length: 377 }, (_, i) => i);
         buttons.forEach((el) =>
           el.setAttribute("aria-pressed", String(el === b)),
         );
-        document.querySelector("#angle")!.textContent = String(angle);
+
         dots[0].ownerSVGElement!.setAttribute(
           "aria-label",
           "Seed pattern at " + angle + " degrees",

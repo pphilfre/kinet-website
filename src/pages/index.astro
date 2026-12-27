@@ -4,23 +4,24 @@ import "@fontsource-variable/geist-mono";
 import "../style.css";
 import Sculpture from "../Sculpture.astro";
 import Bloom from "../Bloom.astro";
+import Render from "../Render.astro";
 import Study from "../Study.astro";
 import { repo, docs, release as r } from "../release";
 const views = [
   [
-    "Design",
-    "Orbit study",
-    "Drag the mint circle at frame 75 to change the shape of its orbit.",
+    "Projects",
+    "Project",
+    "Open The trapezoidal rule from Projects and select Trapezoids in the scene list.",
   ],
   [
     "Code",
-    "The trapezoidal rule",
-    "Change run_time in area.py and press Ctrl+Enter to preview the new timing.",
+    "Render",
+    "Press Ctrl+Enter to preview the scene. Play the render here or jump to a step.",
   ],
   [
     "Export",
-    "The trapezoidal rule",
-    "Trim the clips, drag them into order and export the sequence as an H.264 MP4.",
+    "Export",
+    "Drag clips into order, choose a resolution and export the sequence as an H.264 MP4.",
   ],
 ];
 const win =
@@ -66,15 +67,15 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
             Manim.
           </h1>
           <p>
-            Move objects on the canvas, set keyframes and edit Python alongside
-            your animation.
+            Set keyframes on a timeline, preview your scene and export an MP4.
+            Kinet runs locally on Windows.
           </p>
           <div class="actions">
             <a class="cta" href={r.installer}>
               <Fragment set:html={win} />
               Download for Windows x64
             </a>
-            <a href="#fourier">Try Fourier series</a>
+            <a href="#editor">See the workflow</a>
             <a href={repo}>GitHub ↗</a>
           </div>
           <div class="meta">
@@ -85,9 +86,9 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
       </div>
       <section class="wrap block" id="editor">
         <div class="row">
-          <h2>Inside Kinet</h2>
+          <h2>The trapezoidal rule</h2>
           <div role="tablist" aria-label="Editor views">
-            {views.map(([name], i) => (
+            {views.map(([, label], i) => (
               <button
                 role="tab"
                 aria-controls={"panel" + i}
@@ -95,7 +96,7 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
                 aria-selected={!i}
                 tabindex={i ? -1 : 0}
               >
-                {name}
+                {label}
               </button>
             ))}
           </div>
@@ -107,28 +108,30 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
             id={"panel" + i}
             aria-labelledby={"tab" + i}
           >
-            <button class="zoom" aria-label={"Zoom " + name + " screenshot"}>
-              <img
-                loading={i === 0 ? "eager" : "lazy"}
-                width="1440"
-                height="860"
-                class="shot"
-                src={"/" + name.toLowerCase() + ".png"}
-                srcset={
-                  "/" +
-                  name.toLowerCase() +
-                  "-small.png 720w, /" +
-                  name.toLowerCase() +
-                  ".png 1440w"
-                }
-                sizes="88vw"
-                alt={title + " in " + name}
-              />
-            </button>
+            {i === 1 ? (
+              <Render />
+            ) : (
+              <button class="zoom" aria-label={"Zoom " + name + " screenshot"}>
+                <img
+                  loading={i === 0 ? "eager" : "lazy"}
+                  width="1440"
+                  height="860"
+                  class="shot"
+                  src={"/" + name.toLowerCase() + ".png"}
+                  srcset={
+                    "/" +
+                    name.toLowerCase() +
+                    "-small.png 720w, /" +
+                    name.toLowerCase() +
+                    ".png 1440w"
+                  }
+                  sizes="88vw"
+                  alt={title + " in " + name}
+                />
+              </button>
+            )}
             <div class="caption">
-              <div>
-                <strong>{title}</strong> {desc}
-              </div>
+              <div>{desc}</div>
               <a href={docs + name.toLowerCase()}>{name} guide ↗</a>
             </div>
           </div>
@@ -204,6 +207,7 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
       tabs.forEach((tab, i) => {
         tab.onclick = () =>
           tabs.forEach((el, j) => {
+            if (i !== 1) document.querySelector("video")?.pause();
             el.tabIndex = i === j ? 0 : -1;
             el.setAttribute("aria-selected", String(i === j));
             document.getElementById("panel" + j)!.hidden = i !== j;

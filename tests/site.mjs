@@ -27,6 +27,9 @@ for (const width of [1440, 390, 360, 768, 1920]) {
   );
   await p.screenshot({ path: "tests/" + width + ".png", fullPage: true });
   await p.locator(".terms button").last().tap();
+  await p.locator(".desktop").tap({timeout:3000});
+  assert(await p.locator("dialog").isVisible());
+  await p.keyboard.press("Escape");
   const range = p.locator("input");
   assert.equal(Number(await range.inputValue()), 168);
   await range.tap();
@@ -39,6 +42,10 @@ for (const width of [1440, 390, 360, 768, 1920]) {
   assert.equal(await p.locator("#play").getAttribute("aria-label"), "Play");
   await p.locator("#tab0").press("ArrowRight");
   assert(await p.locator("#panel1").isVisible());
+  await p.locator(".chapters button").last().tap();
+  await p.waitForFunction(
+    () => document.querySelector("video").currentTime === 21,
+  );
   await p.locator("#tab2").tap();
   await p.locator("#panel2 button").tap();
   await p.keyboard.press("Escape");

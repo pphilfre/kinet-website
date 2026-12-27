@@ -1,0 +1,64 @@
+<figure class="player">
+  <figcaption>
+    <span>
+      <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+        <rect
+          x="1"
+          y="3"
+          width="18"
+          height="14"
+          rx="2"
+          stroke="currentColor"
+          fill="none"
+        />
+        <path fill="currentColor" d="M8 6L14 10L8 14Z" />
+      </svg>
+      The trapezoidal rule
+    </span>
+    <a href="/trapezoids.mp4" download>
+      MP4 ↓
+    </a>
+  </figcaption>
+  <video
+    controls
+    playsinline
+    preload="metadata"
+    poster="/poster.webp"
+    src="/trapezoids.mp4"
+    width="1280"
+    height="720"
+    aria-label="Manim render of the trapezoidal rule. Doubling the number of strips reduces absolute error by a factor of about four."
+  ></video>
+  <div class="chapters" hidden>
+    {["4 strips", "8 strips", "Error comparison"].map((name, i) => (
+      <button data-time={[6, 12, 21][i]} aria-pressed={i === 0}>
+        {name}
+      </button>
+    ))}
+  </div>
+</figure>
+<script>
+  const video = document.querySelector("video")!;
+  const chapters = document.querySelector<HTMLElement>(".chapters")!;
+  chapters.hidden = false;
+  const buttons = chapters.querySelectorAll("button");
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        video.pause();
+        video.currentTime = Number(b.dataset.time);
+      }),
+  );
+  video.ontimeupdate = () =>
+    buttons.forEach((b, i) =>
+      b.setAttribute(
+        "aria-pressed",
+        String(
+          i === (video.currentTime < 9 ? 0 : video.currentTime < 16 ? 1 : 2),
+        ),
+      ),
+    );
+  new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting && !document.pictureInPictureElement) video.pause();
+  }).observe(video);
+</script>

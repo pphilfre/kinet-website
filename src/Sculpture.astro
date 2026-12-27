@@ -1,10 +1,20 @@
 <section class="sculpt" aria-label="Interactive mathematical surfaces">
-  <div class="viewport">
-    <img src="/knot.webp" alt="A trefoil knot" width="1200" height="1000" />
-    <canvas
-      aria-label="Drag to rotate the surface or use the arrow keys"
-      tabindex="0"
-    ></canvas>
+  <div class="composition">
+    <button class="desktop zoom" aria-label="Enlarge the Kinet desktop editor">
+      <img
+        src="/design.png"
+        width="1440"
+        height="860"
+        alt="Orbit study on the desktop timeline"
+      />
+    </button>
+    <div class="viewport">
+      <img src="/knot.webp" alt="A trefoil knot" width="1200" height="1000" />
+      <canvas
+        aria-label="Drag to rotate the surface or use the arrow keys"
+        tabindex="0"
+      ></canvas>
+    </div>
   </div>
   <div class="switch" hidden>
     {["Trefoil", "Cinquefoil", "Möbius"].map((name, i) => (
