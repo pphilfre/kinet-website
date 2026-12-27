@@ -1,0 +1,194 @@
+---
+import katex from "katex";
+import "katex/dist/katex.min.css";
+import { term, sum, path, Y } from "./math";
+const curve = path((t) => sum(5, t));
+---
+
+<section
+  class="study"
+  aria-label="Interactive browser illustration of Fourier synthesis"
+>
+  <div class="formula">
+    <span
+      set:html={katex.renderToString(
+        String.raw`\displaystyle S_N(x)=\sum_{n=0}^{N-1}\frac{\sin((2n+1)x)}{2n+1}`,
+      )}
+    />
+  </div>
+  <div class="plot">
+    <svg
+      viewBox="0 0 900 300"
+      preserveAspectRatio="none"
+      aria-label="Fourier sum from minus pi to pi"
+      role="img"
+    >
+      <defs>
+        <clipPath id="cut">
+          <rect width="630" height="300" />
+        </clipPath>
+      </defs>
+      <path d="M0 150H900 M450 0V300" stroke="#828897" stroke-width="1" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <path
+          class="component"
+          opacity={i < 5 ? 1 : 0}
+          d={path((t) => term(i, t))}
+        />
+      ))}
+      <path class="sum ghost" d={curve} />
+      <path class="sum" d={curve} clip-path="url(#cut)" />
+    </svg>
+    {["−π", "−π/2", "0", "π/2", "π"].map((s, i) => (
+      <span class="tick" style={"left:" + 25 * i + "%"}>
+        {s}
+      </span>
+    ))}
+    <div class="head">
+      <i style={"top:" + Y(sum(5, 0.7)) / 3 + "%"}></i>
+    </div>
+    <output hidden></output>
+  </div>
+  <div class="controls">
+    <div class="terms">
+      Terms
+      <div>
+        {[1, 3, 5, 9].map((n) => (
+          <button aria-pressed={n === 5}>{n}</button>
+        ))}
+      </div>
+    </div>
+    <div class="transport">
+      <button id="play" aria-label="Play">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M3 1L15 8 3 15Z" />
+        </svg>
+      </button>
+      <input
+        type="range"
+        aria-label="Fourier animation frame"
+        min="0"
+        max="240"
+        value="168"
+      />
+      <span id="time">2.80 s / 4 s</span>
+    </div>
+  </div>
+  <noscript>
+    <style>
+      .controls {
+        display: none !important;
+      }
+    </style>
+  </noscript>
+</section>
+<script>
+  import { sum, path, xAt, Y } from "./math";
+  const get = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const plot = get(".plot"),
+    head = get(".head"),
+    tip = get("output"),
+    slider = get("input") as HTMLInputElement,
+    play = get("#play");
+  let n = 5,
+    frame = 168,
+    running = false,
+    visible = false,
+    id = 0,
+    start = 0,
+    hover: number | undefined;
+  function inspect(t: number) {
+    tip.hidden = false;
+    tip.style.left = Math.min(77, Math.max(23, t * 100)) + "%";
+    tip.textContent =
+      "x " + xAt(t).toFixed(2) + "   Sₙ(x) " + sum(n, t).toFixed(3);
+  }
+  function draw() {
+    const t = frame / 240;
+    get("#cut rect").setAttribute("width", String(900 * t));
+    head.style.left = t * 100 + "%";
+    get(".head i").style.top = Y(sum(n, t)) / 3 + "%";
+    slider.value = String(frame);
+    slider.style.setProperty("--pos", t * 100 + "%");
+    get("#time").textContent = (frame / 60).toFixed(2) + " s / 4 s";
+    slider.setAttribute(
+      "aria-valuetext",
+      "Frame " + frame + " at " + (frame / 60).toFixed(2) + " seconds",
+    );
+    if (hover !== undefined) inspect(hover);
+    else if (document.activeElement === slider) inspect(t);
+  }
+  function loop(now: number) {
+    frame = Math.floor(Math.max(0, now - start) * 0.06) % 240;
+    draw();
+    id = requestAnimationFrame(loop);
+  }
+  function sync() {
+    cancelAnimationFrame(id);
+    start = performance.now() - frame / 0.06;
+    if (running && visible && !document.hidden)
+      id = requestAnimationFrame(loop);
+    play.setAttribute("aria-label", running ? "Pause" : "Play");
+    get("#play path").setAttribute(
+      "d",
+      running ? "M3 1h4v14H3zM10 1h4v14h-4z" : "M3 1L15 8 3 15Z",
+    );
+  }
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    sync();
+  }).observe(plot);
+  document.addEventListener("visibilitychange", sync);
+  play.onclick = () => {
+    running = !running;
+    sync();
+  };
+  slider.oninput = () => {
+    running = false;
+    sync();
+    hover = undefined;
+    frame = +slider.value;
+    draw();
+  };
+  slider.onfocus = () => inspect(frame / 240);
+  slider.onblur = () => (tip.hidden = true);
+  plot.onpointermove = plot.onpointerdown = (e: PointerEvent) => {
+    hover = Math.max(
+      0,
+      Math.min(
+        1,
+        (e.clientX - plot.getBoundingClientRect().left) / plot.clientWidth,
+      ),
+    );
+    inspect(hover);
+  };
+  plot.onpointerleave = (e) => {
+    if (e.pointerType === "mouse") {
+      hover = undefined;
+      tip.hidden = true;
+    }
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (!plot.contains(e.target as Node)) {
+      hover = undefined;
+      tip.hidden = true;
+    }
+  });
+  document.querySelectorAll<HTMLButtonElement>(".terms button").forEach(
+    (b) =>
+      (b.onclick = () => {
+        n = Number(b.textContent);
+        document
+          .querySelectorAll(".terms button")
+          .forEach((el) => el.setAttribute("aria-pressed", String(el === b)));
+        document
+          .querySelectorAll(".component")
+          .forEach((el, i) => el.setAttribute("opacity", i < n ? "1" : "0"));
+        const d = path((t) => sum(n, t));
+        document
+          .querySelectorAll(".sum")
+          .forEach((el) => el.setAttribute("d", d));
+        draw();
+      }),
+  );
+</script>

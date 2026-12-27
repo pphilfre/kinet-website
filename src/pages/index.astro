@@ -1,0 +1,311 @@
+---
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "../style.css";
+import Wave from "../Wave.astro";
+import Study from "../Study.astro";
+import { repo, docs, release as r } from "../release";
+const views = [
+  [
+    "Design",
+    "Orbit study",
+    "Drag the mint circle at frame 75 to change the shape of its orbit.",
+  ],
+  [
+    "Code",
+    "The trapezoidal rule",
+    "Change run_time in area.py and press Ctrl+Enter to preview the new timing.",
+  ],
+  [
+    "Export",
+    "The trapezoidal rule",
+    "Trim the clips, drag them into order and export the sequence as an H.264 MP4.",
+  ],
+];
+const win =
+  '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z"/></svg>';
+const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kinet — Mathematical animation for Windows</title>
+    <meta
+      name="description"
+      content="Create mathematical animations with Manim Community and ManimGX in Kinet’s visual timeline and Python editor for Windows x64."
+    />
+    <link rel="icon" href="/icon.png" />
+  </head>
+  <body id="top">
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="#top" set:html={brand} />
+        <a href="#editor">Editor</a>
+        <a href={docs}>Docs</a>
+        <a class="git" href={repo}>
+          GitHub ↗
+        </a>
+        <a class="compact" href={r.installer}>
+          <Fragment set:html={win} />
+          Download<span> for Windows</span>
+        </a>
+      </nav>
+    </header>
+    <main>
+      <div class="opening">
+        <Wave />
+        <div class="wrap intro">
+          <h1>
+            A visual editor
+            <br />
+            for Manim.
+          </h1>
+          <p>
+            Use Kinet to animate maths on a timeline or write scenes in Python.
+            Export the result as an MP4.
+          </p>
+          <div class="actions">
+            <a class="cta" href={r.installer}>
+              <Fragment set:html={win} />
+              Download for Windows x64
+            </a>
+            <a href="#fourier">Try an example ↓</a>
+          </div>
+          <div class="meta">
+            <a href={r.notes}>v{r.version}</a>
+            <a href={docs}>Documentation ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <section class="wrap block" id="editor">
+        <div class="row">
+          <a class="project" href={docs + "projects"}>
+            Example projects ↗
+          </a>
+          <div role="tablist" aria-label="Editor views">
+            {views.map(([name], i) => (
+              <button
+                role="tab"
+                aria-controls={"panel" + i}
+                id={"tab" + i}
+                aria-selected={!i}
+                tabindex={i ? -1 : 0}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+        {views.map(([name, title, desc], i) => (
+          <div
+            role="tabpanel"
+            hidden={!!i}
+            id={"panel" + i}
+            aria-labelledby={"tab" + i}
+          >
+            <button class="zoom" aria-label={"Zoom " + name + " screenshot"}>
+              <img
+                loading={i === 0 ? "eager" : "lazy"}
+                width="1440"
+                height="860"
+                class="shot"
+                src={"/" + name.toLowerCase() + ".png"}
+                srcset={
+                  "/" +
+                  name.toLowerCase() +
+                  "-small.png 720w, /" +
+                  name.toLowerCase() +
+                  ".png 1440w"
+                }
+                sizes="88vw"
+                alt={title + " in " + name}
+              />
+            </button>
+            <div class="caption">
+              <div>
+                <strong>{title}</strong> {desc}
+              </div>
+              <a href={docs + name.toLowerCase()}>{name} guide ↗</a>
+            </div>
+          </div>
+        ))}
+      </section>
+      <dialog>
+        <button aria-label="Close zoom">×</button>
+        <img alt="" />
+      </dialog>
+      <div id="fourier" class="hero wrap">
+        <div>
+          <h2>Fourier series</h2>
+          <p>
+            Choose 1 term, then 9. Each new sine wave brings the sum closer to a
+            square wave.
+          </p>
+          <a href={docs + "math"}>Open the graph guide ↗</a>
+        </div>
+        <Study />
+      </div>
+      <figure class="wrap">
+        <div class="frame">
+          <img
+            class="shot"
+            src="/math.png"
+            srcset="/math-small.png 720w, /math.png 1440w"
+            sizes="88vw"
+            width="1440"
+            height="860"
+            alt="Fourier series in Kinet with the waveform selected and graph steps on the timeline"
+            loading="lazy"
+          />
+        </div>
+        <figcaption>
+          In the Fourier series project, select Harmonics and scrub between the
+          diamonds to see the graph change.{" "}
+          <a href={docs + "timeline"}>Timeline guide ↗</a>
+        </figcaption>
+      </figure>
+      <section class="wrap block">
+        <h2>A two-second Manim scene</h2>
+        <p>
+          Change run_time to 4 in Kinet and the circle takes twice as long to
+          cross.
+        </p>
+        <div class="scene">
+          <pre><code><b>from</b> manim <b>import</b> *
+
+<b>class</b> Slide(Scene):
+    <b>def</b> construct(self):
+        circle = Circle().shift(LEFT)
+        self.add(circle)
+<mark>        self.play(
+            circle.animate.shift(2 * RIGHT),
+            run_time=2, rate_func=linear
+        )</mark></code></pre>
+          <div>
+            <svg
+              viewBox="0 0 400 180"
+              aria-label="Circle moving from left to right"
+            >
+              <path d="M60 90H340" stroke="#8299B8" stroke-dasharray="4 6" />
+              <circle
+                cx="145"
+                cy="90"
+                r="55"
+                fill="none"
+                stroke="#fc6255"
+                stroke-width="3"
+              />
+              <g fill="#ccc" font-size="12" text-anchor="middle">
+                <text x="145" y="170">
+                  LEFT
+                </text>
+                <text x="255" y="170">
+                  RIGHT
+                </text>
+              </g>
+            </svg>
+            <button id="run">▶ Play scene</button>
+            <small>Browser preview · Python runs in Kinet</small>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block end">
+        <h2>Download Kinet</h2>
+        <p>Manim Community and ManimGX are included. Both render on your PC.</p>
+        <a class="cta" href={r.installer}>
+          <Fragment set:html={win} />
+          Download for Windows x64
+        </a>
+        <p>
+          Close Kinet before updating.{" "}
+          {r.unsigned &&
+            "The v" +
+              r.version +
+              " installer is unsigned, so Windows may show a publisher warning."}
+        </p>
+        <div class="links">
+          <a href={r.notes}>Release notes</a>
+          <a href={r.checksum}>SHA-256 checksum</a>
+          <a href={docs}>Docs ↗</a>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a href="#top" class="brand" set:html={brand} />
+      <a href={repo}>GitHub ↗</a>
+    </footer>
+    <script>
+      const tabs = Array.from(
+        document.querySelectorAll<HTMLButtonElement>("[role=tab]"),
+      );
+      tabs.forEach((tab, i) => {
+        tab.onclick = () =>
+          tabs.forEach((el, j) => {
+            el.tabIndex = i === j ? 0 : -1;
+            el.setAttribute("aria-selected", String(i === j));
+            document.getElementById("panel" + j)!.hidden = i !== j;
+          });
+        tab.onkeydown = (e) => {
+          const j = (
+            {
+              ArrowLeft: (i + 2) % 3,
+              ArrowRight: (i + 1) % 3,
+              Home: 0,
+              End: 2,
+            } as Record<string, number>
+          )[e.key];
+          if (j !== undefined) {
+            e.preventDefault();
+            tabs[j].focus();
+            tabs[j].click();
+          }
+        };
+      });
+      const dialog = document.querySelector("dialog")!;
+      document.querySelectorAll<HTMLButtonElement>(".zoom").forEach(
+        (b) =>
+          (b.onclick = () => {
+            const img = b.querySelector("img")!,
+              big = dialog.querySelector("img")!;
+            big.src = img.src;
+            big.alt = img.alt;
+            dialog.showModal();
+            dialog.scrollLeft = 0;
+          }),
+      );
+      dialog.onclick = () => dialog.close();
+      const circle = document.querySelector("circle")!,
+        run = document.querySelector<HTMLButtonElement>("#run")!,
+        mark = document.querySelector("mark")!;
+      let motion: Animation | undefined;
+      new IntersectionObserver(([entry]) => {
+        if (motion) {
+          if (entry.isIntersecting) motion.play();
+          else motion.pause();
+        }
+      }).observe(circle.parentElement!);
+      run.onclick = () => {
+        motion?.cancel();
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        motion = circle.animate(
+          [{ transform: "translateX(0)" }, { transform: "translateX(110px)" }],
+          {
+            duration: 2000,
+            fill: "forwards",
+            easing: reduced ? "steps(1)" : "linear",
+          },
+        );
+        mark.classList.add("active");
+        motion.onfinish = () => {
+          mark.classList.remove("active");
+          run.textContent = "↻ Replay scene";
+          motion = undefined;
+        };
+      };
+    </script>
+  </body>
+</html>
