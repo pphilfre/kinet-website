@@ -2,7 +2,7 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../style.css";
-import Wave from "../Wave.astro";
+import Orbit from "../Orbit.astro";
 import Study from "../Study.astro";
 import { repo, docs, release as r } from "../release";
 const views = [
@@ -55,37 +55,36 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
       </nav>
     </header>
     <main>
-      <div class="opening">
-        <Wave />
-        <div class="wrap intro">
+      <div class="opening wrap">
+        <div class="intro">
           <h1>
-            A visual editor
+            Animate
             <br />
-            for Manim.
+            maths with
+            <br />
+            Manim.
           </h1>
           <p>
-            Use Kinet to animate maths on a timeline or write scenes in Python.
-            Export the result as an MP4.
+            Move objects on the canvas, set keyframes and edit Python alongside
+            your animation.
           </p>
           <div class="actions">
             <a class="cta" href={r.installer}>
               <Fragment set:html={win} />
               Download for Windows x64
             </a>
-            <a href="#fourier">Try an example ↓</a>
+            <a href="#fourier">Try Fourier series</a>
+            <a href={repo}>GitHub ↗</a>
           </div>
           <div class="meta">
-            <a href={r.notes}>v{r.version}</a>
-            <a href={docs}>Documentation ↗</a>
+            <a href={r.notes}>Kinet v{r.version}</a> for Windows x64
           </div>
         </div>
+        <Orbit />
       </div>
-
       <section class="wrap block" id="editor">
         <div class="row">
-          <a class="project" href={docs + "projects"}>
-            Example projects ↗
-          </a>
+          <h2>Inside Kinet</h2>
           <div role="tablist" aria-label="Editor views">
             {views.map(([name], i) => (
               <button
@@ -278,7 +277,7 @@ const brand = '<img src="/icon.png" width="36" height="36" alt="">Kinet';
           }),
       );
       dialog.onclick = () => dialog.close();
-      const circle = document.querySelector("circle")!,
+      const circle = document.querySelector(".scene circle")!,
         run = document.querySelector<HTMLButtonElement>("#run")!,
         mark = document.querySelector("mark")!;
       let motion: Animation | undefined;
