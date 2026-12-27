@@ -1,0 +1,179 @@
+<section class="sculpt" aria-label="Interactive mathematical surfaces">
+  <div class="viewport">
+    <img src="/knot.webp" alt="A trefoil knot" width="1200" height="1000" />
+    <canvas
+      aria-label="Drag to rotate the surface or use the arrow keys"
+      tabindex="0"
+    ></canvas>
+  </div>
+  <div class="switch" hidden>
+    {["Trefoil", "Cinquefoil", "Möbius"].map((name, i) => (
+      <button aria-pressed={i === 0}>{name}</button>
+    ))}
+    <button id="spin" aria-label="Pause rotation">
+      Ⅱ
+    </button>
+  </div>
+</section>
+<script>
+  import {
+    Mesh,
+    PerspectiveCamera,
+    Scene,
+    ShaderMaterial,
+    TorusKnotGeometry,
+    WebGLRenderer,
+    DoubleSide,
+    Vector3,
+  } from "three";
+  import { ParametricGeometry } from "three/examples/jsm/geometries/ParametricGeometry.js";
+  function setup() {
+    const canvas = document.querySelector("canvas")!;
+    if (!canvas.getContext("webgl2")) return;
+    const renderer = new WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+    });
+    const scene = new Scene(),
+      camera = new PerspectiveCamera(36, 1, 0.1, 50);
+    camera.position.z = 10;
+    const material = new ShaderMaterial({
+      side: DoubleSide,
+      vertexShader: `
+varying vec3 N;varying vec2 st;varying vec3 positionV;
+void main(){
+st=uv;N=normalMatrix*normal;positionV=(modelViewMatrix*vec4(position,1.)).xyz;
+gl_Position=projectionMatrix*vec4(positionV,1.);
+}`,
+      fragmentShader: `
+varying vec3 N;varying vec2 st;varying vec3 positionV;
+void main(){
+vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
+vec3 view=normalize(-positionV);
+float edge=1.-max(0.,dot(n,view));
+float light=dot(n,normalize(vec3(-.45,.8,.45)));
+float h=clamp(.5+positionV.y*.16-positionV.x*.09,0.,1.);
+vec3 color=mix(vec3(.27,.12,.88),vec3(.12,.48,1.),smoothstep(.05,.68,h));
+color=mix(color,vec3(.36,1.,.92),smoothstep(.6,1.,h));
+color*=.38+.72*max(light,0.)+.34*pow(edge,2.);
+color+=vec3(.77,.86,1.)*(.44*pow(max(light,0.),12.)+.74*pow(edge,4.));
+vec2 g=st*vec2(144.,24.);
+vec2 d=abs(fract(g-.5)-.5)/max(fwidth(g),vec2(.001));
+float wire=1.-smoothstep(.1,.85,min(d.x,d.y));
+color=mix(color,vec3(.79,.9,1.),wire*.5);
+color*=clamp(1.+.13*(positionV.z+10.),.42,1.1);
+gl_FragColor=vec4(color,1.);
+}`,
+    });
+    function surface(i: number) {
+      const geo =
+        i === 2
+          ? new ParametricGeometry(
+              (u: number, v: number, p: Vector3) => {
+                let a = u * Math.PI * 2,
+                  b = (v - 0.5) * 1.7,
+                  r = 1.9 + b * Math.cos(a / 2);
+                p.set(r * Math.cos(a), r * Math.sin(a), b * Math.sin(a / 2));
+              },
+              288,
+              50,
+            )
+          : new TorusKnotGeometry(1.52, i ? 0.39 : 0.56, 576, 72, 2, i ? 5 : 3);
+      geo.center();
+      return geo;
+    }
+    const obj = new Mesh(surface(0), material);
+    scene.add(obj);
+    obj.rotation.set(0.36, -0.35, -0.24);
+    const controls = document.querySelector<HTMLElement>(".switch")!,
+      spin = document.querySelector<HTMLButtonElement>("#spin")!;
+    let play = !matchMedia("(prefers-reduced-motion: reduce)").matches,
+      visible = false,
+      drag = false,
+      id = 0,
+      last = 0;
+    function render() {
+      renderer.render(scene, camera);
+    }
+    function animate(now: number) {
+      if (now - last > 32) {
+        obj.rotation.y += Math.min(now - last, 60) * 0.00032;
+        last = now;
+        render();
+      }
+      id = requestAnimationFrame(animate);
+    }
+    function update() {
+      cancelAnimationFrame(id);
+      spin.textContent = play ? "Ⅱ" : "▶";
+      spin.setAttribute(
+        "aria-label",
+        play ? "Pause rotation" : "Start rotation",
+      );
+      if (visible && play && !drag && !document.hidden)
+        id = requestAnimationFrame(animate);
+      render();
+    }
+    new ResizeObserver(() => {
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      camera.aspect = canvas.clientWidth / canvas.clientHeight;
+      camera.updateProjectionMatrix();
+      render();
+    }).observe(canvas);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      update();
+    }).observe(canvas);
+    document.addEventListener("visibilitychange", update);
+    canvas.onpointerdown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      drag = true;
+      update();
+    };
+    canvas.onpointermove = (e) => {
+      if (drag) {
+        obj.rotation.y += e.movementX * 0.009;
+        obj.rotation.x += e.movementY * 0.009;
+        render();
+      }
+    };
+    canvas.onlostpointercapture = () => {
+      drag = false;
+      update();
+    };
+    canvas.onkeydown = (e) => {
+      if (e.key.startsWith("Arrow")) {
+        e.preventDefault();
+        obj.rotation.y +=
+          e.key === "ArrowLeft" ? -0.2 : e.key === "ArrowRight" ? 0.2 : 0;
+        obj.rotation.x +=
+          e.key === "ArrowUp" ? -0.2 : e.key === "ArrowDown" ? 0.2 : 0;
+        render();
+      }
+    };
+    const buttons =
+      controls.querySelectorAll<HTMLButtonElement>("[aria-pressed]");
+    buttons.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          obj.geometry.dispose();
+          obj.geometry = surface(i);
+          obj.rotation.set(i === 2 ? 0.95 : 0.36, -0.35, -0.24);
+          buttons.forEach((el) =>
+            el.setAttribute("aria-pressed", String(el === b)),
+          );
+          update();
+        }),
+    );
+    spin.onclick = () => {
+      play = !play;
+      update();
+    };
+    controls.hidden = false;
+    canvas.previousElementSibling!.setAttribute("hidden", "");
+    update();
+  }
+  setup();
+</script>

@@ -16,38 +16,54 @@ const curve = path((t) => sum(5, t));
       )}
     />
   </div>
-  <div class="plot">
+  <div class="synthesis">
     <svg
-      viewBox="0 0 900 300"
-      preserveAspectRatio="none"
-      aria-label="Fourier sum from minus pi to pi"
-      role="img"
+      class="arms"
+      viewBox="-210 -210 420 420"
+      aria-label="Rotating Fourier vectors"
     >
-      <defs>
-        <clipPath id="cut">
-          <rect width="630" height="300" />
-        </clipPath>
-      </defs>
-      <path d="M0 150H900 M450 0V300" stroke="#828897" stroke-width="1" />
-      {Array.from({ length: 9 }, (_, i) => (
-        <path
-          class="component"
-          opacity={i < 5 ? 1 : 0}
-          d={path((t) => term(i, t))}
-        />
+      <path d="M-210 0H210M0 -210V210" stroke="#ffffff24" />
+      {Array.from({ length: 9 }, () => (
+        <g>
+          <circle fill="none" stroke="#889edf" stroke-opacity=".55" />
+          <line stroke="#84eedf" stroke-width="2" />
+          <circle r="4" fill="#eee" />
+        </g>
       ))}
-      <path class="sum ghost" d={curve} />
-      <path class="sum" d={curve} clip-path="url(#cut)" />
     </svg>
-    {["−π", "−π/2", "0", "π/2", "π"].map((s, i) => (
-      <span class="tick" style={"left:" + 25 * i + "%"}>
-        {s}
-      </span>
-    ))}
-    <div class="head">
-      <i style={"top:" + Y(sum(5, 0.7)) / 3 + "%"}></i>
+    <div class="plot">
+      <svg
+        viewBox="0 0 900 300"
+        preserveAspectRatio="none"
+        aria-label="Fourier sum from minus pi to pi"
+        role="img"
+      >
+        <defs>
+          <clipPath id="cut">
+            <rect width="630" height="300" />
+          </clipPath>
+        </defs>
+        <path d="M0 150H900 M450 0V300" stroke="#828897" stroke-width="1" />
+        {Array.from({ length: 9 }, (_, i) => (
+          <path
+            class="component"
+            opacity={i < 5 ? 1 : 0}
+            d={path((t) => term(i, t))}
+          />
+        ))}
+        <path class="sum ghost" d={curve} />
+        <path class="sum" d={curve} clip-path="url(#cut)" />
+      </svg>
+      {["−π", "−π/2", "0", "π/2", "π"].map((s, i) => (
+        <span class="tick" style={"left:" + 25 * i + "%"}>
+          {s}
+        </span>
+      ))}
+      <div class="head">
+        <i style={"top:" + Y(sum(5, 0.7)) / 3 + "%"}></i>
+      </div>
+      <output hidden></output>
     </div>
-    <output hidden></output>
   </div>
   <div class="controls">
     <div class="terms">
@@ -103,7 +119,33 @@ const curve = path((t) => sum(5, t));
     tip.textContent =
       "x " + xAt(t).toFixed(2) + "   Sₙ(x) " + sum(n, t).toFixed(3);
   }
+  const arms = document.querySelectorAll<SVGGElement>(".arms g");
+  function vectors(t: number) {
+    let x = 0,
+      y = 0;
+    arms.forEach((g, i) => {
+      g.style.display = i < n ? "" : "none";
+      if (i >= n) return;
+      const k = 2 * i + 1,
+        r = 102 / k,
+        a = k * xAt(t);
+      const [ring, line, dot] = g.children;
+      g.setAttribute("transform", "translate(" + x + " " + y + ")");
+      ring.setAttribute("r", String(r));
+      const dx = r * Math.cos(a),
+        dy = -r * Math.sin(a);
+      line.setAttribute("x2", String(dx));
+      line.setAttribute("y2", String(dy));
+      dot.setAttribute("cx", String(dx));
+      dot.setAttribute("cy", String(dy));
+      dot.setAttribute("r", i === n - 1 ? "7" : "3");
+      x += dx;
+      y += dy;
+    });
+  }
+  vectors(frame / 240);
   function draw() {
+    vectors(frame / 240);
     const t = frame / 240;
     get("#cut rect").setAttribute("width", String(900 * t));
     head.style.left = t * 100 + "%";
